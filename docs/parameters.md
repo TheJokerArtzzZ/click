@@ -25,6 +25,32 @@ Click supports only two principle types of parameters for scripts (by design): o
 - Are not fully documented by the help page since they may be too specific to be automatically documented. For more see {ref}`documenting-arguments`.
 - Can be pulled from environment variables but only explicitly named ones. For more see {ref}`environment-variables`.
 
+## Optional Arguments Before Variadics
+
+When a command has both optional (keyword) arguments and variadic arguments, Click processes the optional arguments first, then collects the remaining positional arguments into the variadic parameter. This allows for flexible command-line interfaces where some parameters are optional and others can be specified multiple times.
+
+```{eval-rst}
+.. click:example::
+
+    @click.command()
+    @click.option('-v', '--verbose', is_flag=True, help='Enable verbose output')
+    @click.option('--count', type=int, default=1, help='Number of iterations')
+    @click.argument('files', nargs=-1, type=click.Path(exists=True))
+    def process(verbose, count, files):
+        """Process files with optional settings."""
+        if verbose:
+            click.echo(f'Processing {count} file(s)...')
+        
+        for file in files:
+            click.echo(f'  - {file}')
+
+.. click:run::
+
+    invoke(process, ['--verbose', '--count', '3', 'file1.txt', 'file2.txt'], prog_name='process')
+```
+
+In this example, the `--verbose` and `--count` options are processed first, then the `files` variadic argument collects all remaining positional arguments. The `nargs=-1` on the argument tells Click to accept any number of arguments, and the optional arguments can be specified in any order before the positional arguments.
+
 On each principle type you can specify {ref}`parameter-types`. Specifying these types helps Click add details to your help pages and help with the handling of those types.
 
 (parameter-names)=
